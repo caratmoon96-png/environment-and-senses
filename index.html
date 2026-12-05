@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Planet, Our Senses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+/* Layout: field-guide feel — forest-teal header, illustrated tiles, two tab groups (Environment / Five senses) */
+:root{
+  --bg:#f1f6f3; --panel:#ffffff; --ink:#1b2a26; --muted:#5a6b66; --line:#d6e3dd;
+  --forest:#1f6f5c; --forest-soft:#dcefe8; --sun:#f4b31a; --sun-soft:#fff1cf; --smog:#7a7f8c; --smog-soft:#eceef2;
+  --sense:#d04f7a; --sense-soft:#fbe3ec; --sky:#cfe6f7;
+  --ok:#1e8a4c; --ok-soft:#dcf3e5; --no:#c2410c; --no-soft:#fde7da;
+  --display:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#101815; --panel:#18231f; --ink:#e8f2ee; --muted:#a2b5ae; --line:#2a3a34;
+  --forest:#6fd0b3; --forest-soft:#17332b; --sun:#ffc84d; --sun-soft:#3a2d12; --smog:#a9aebb; --smog-soft:#262a31;
+  --sense:#ff8db3; --sense-soft:#3a1f2a; --sky:#1d3142;
+  --ok:#4fd18a; --ok-soft:#173225; --no:#ff8f5a; --no-soft:#3a2418; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+.inner{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{background:#1f6f5c;color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.top .inner{padding-block:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.top svg{width:70px;height:70px;flex:none}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,3.2rem);line-height:1;margin:0}
+.top p{margin:6px 0 0;opacity:.95}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .inner{display:flex;gap:8px;overflow-x:auto;padding-block:10px;align-items:center}
+.grp{flex:none;font-weight:900;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-left:6px}
+.tab{flex:none;font:800 .93rem var(--body);padding:7px 13px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--forest);color:var(--bg);border-color:var(--forest)}
+.tab.s[aria-selected="true"]{background:var(--sense);border-color:var(--sense);color:#fff}
+button{font-family:var(--body)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main .inner{padding-block:24px 56px}
+h2{font-family:var(--display);font-weight:800;font-size:1.9rem;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-weight:900;font-size:1.2rem;margin:0 0 6px}
+.hint{color:var(--muted);margin:0 0 18px;max-width:65ch}
+.es{font-style:italic}
+.stack{display:grid;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:800 1rem var(--body);padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.go{background:var(--sun);border-color:var(--sun);color:#2a1a02}
+.result{font-weight:800;min-height:1.5em}
+.result.good{color:var(--ok)}.result.bad{color:var(--no)}
+.pill{font:800 .95rem var(--body);padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-align:left}
+.pill[aria-pressed="true"]{border-color:var(--forest);background:var(--forest);color:var(--bg)}
+.pill.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pill.wrong{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+.q{display:grid;gap:8px;padding:14px 16px;border-radius:14px;background:var(--panel);border:2px solid var(--line)}
+.q p{margin:0;font-weight:700}
+.q.right{border-color:var(--ok)}.q.wrong{border-color:var(--no)}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sun-soft);color:var(--ink);font-weight:900;font-size:.9rem;margin-right:6px}
+.gap{display:inline-block;min-width:6em;border-bottom:3px solid var(--muted);text-align:center;font-weight:900;color:var(--forest)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:440px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{background:var(--panel);border:2px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;color:var(--ink);text-align:center;padding:0}
+.tile svg{display:block;width:100%;height:auto}
+.tile .lbl{padding:10px 12px;display:grid;gap:2px;min-height:4.4em;align-content:center}
+.tile .en{font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.1}
+.tile .sp{color:var(--muted);font-style:italic;font-weight:700}
+.tile .qm{font-family:var(--display);font-size:1.4rem;color:var(--muted)}
+.tag{display:inline-block;margin:4px auto 0;font:900 .68rem var(--body);letter-spacing:.07em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.tag.p{background:var(--smog-soft);color:var(--smog)}.tag.e{background:var(--sun-soft);color:#9a6a00}.tag.w{background:var(--forest-soft);color:var(--forest)}
+
+.stage{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start;background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:20px}
+@media (max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}}
+.stage .art svg{width:100%;max-width:320px;height:auto;border-radius:12px;display:block}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:420px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{font:800 1.05rem var(--body);padding:13px 10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}.opt.wrong{background:var(--no-soft);border-color:var(--no);color:var(--no)}
+.score{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-weight:900;font-variant-numeric:tabular-nums}
+
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media (max-width:700px){.bins{grid-template-columns:minmax(0,1fr)}}
+.bin{border-radius:16px;padding:12px 14px;border:2px solid;min-height:96px}
+.bin h3{font-size:1.05rem}
+.bin ul{margin:0;padding-left:18px;font-weight:700}
+.bin.p{border-color:var(--smog);background:var(--smog-soft)}.bin.e{border-color:var(--sun);background:var(--sun-soft)}.bin.w{border-color:var(--forest);background:var(--forest-soft)}
+
+/* senses */
+.senses{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+@media (max-width:820px){.senses{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.senses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sn{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center;display:grid;gap:4px;cursor:pointer;color:var(--ink)}
+.sn svg{width:64px;height:64px;margin:0 auto}
+.sn b{font-family:var(--display);font-size:1.25rem;color:var(--sense)}
+.sn span{font-size:.9rem;color:var(--muted);font-weight:700}
+.sn i{font-size:.92rem}
+.rulebox{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:20px}
+@media (max-width:700px){.rulebox{grid-template-columns:minmax(0,1fr)}}
+.rule{border-radius:16px;padding:16px 18px;border:2px solid}
+.rule.a{border-color:var(--sense);background:var(--sense-soft)}.rule.b{border-color:var(--forest);background:var(--forest-soft)}
+.rule h3{font-family:var(--display);font-weight:800;font-size:1.4rem}
+.rule p{margin:4px 0;font-weight:700}
+.k-v{color:var(--sense);font-weight:900}.k-l{color:var(--forest);font-weight:900}.k-n{color:#b07300;font-weight:900}
+.formula{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:900;font-size:1.1rem}
+.blk{padding:6px 12px;border-radius:10px;background:var(--smog-soft)}.blk.v{background:var(--sense-soft);color:var(--sense)}.blk.l{background:var(--forest-soft);color:var(--forest)}.blk.n{background:var(--sun-soft)}
+.riddle{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:10px}
+.clue{display:flex;gap:10px;align-items:center;font-weight:800;font-size:1.1rem}
+.clue svg{width:34px;height:34px;flex:none}
+.builder{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:12px}
+.bline{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.bline svg{width:34px;height:34px}
+.bline input{font:700 1rem var(--body);padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.out{background:var(--sense-soft);border-radius:16px;padding:14px 18px}
+.out p{margin:4px 0;font-weight:800}
+footer{color:var(--muted);font-size:.9rem;margin-top:30px}
+@media (prefers-reduced-motion:no-preference){.spin{animation:spin 3s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}.drift{animation:drift 4s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(10px)}}.pill,.q,.opt{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="top"><div class="inner">
+  <svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="32" fill="#4aa8e0"/><path d="M14 22 q10 -6 16 2 q6 8 -2 14 q-8 4 -6 14 q-10 -8 -8 -30z M40 12 q14 4 18 18 q-8 -2 -12 6 q-6 -4 -10 -2 q0 -14 4 -22z M44 46 q8 0 10 6 q-6 8 -14 6 q0 -8 4 -12z" fill="#6cc04a"/><circle cx="35" cy="35" r="32" fill="none" stroke="#ffffff" stroke-width="3"/></svg>
+  <div>
+    <h1>Our Planet, Our Senses</h1>
+    <p>Environment vocabulary · Describing with <b>looks / sounds / smells / tastes / feels like</b></p>
+  </div>
+</div></header>
+
+<nav aria-label="Activities"><div class="inner" role="tablist">
+  <span class="grp">Environment</span>
+  <button class="tab" role="tab" aria-selected="true" data-p="cards">Vocabulary</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="quiz">Picture quiz</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="sort">Problem or solution?</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="gaps">Complete</button>
+  <span class="grp">Five senses</span>
+  <button class="tab s" role="tab" aria-selected="false" data-p="senses">The senses</button>
+  <button class="tab s" role="tab" aria-selected="false" data-p="sprac">Which verb?</button>
+  <button class="tab s" role="tab" aria-selected="false" data-p="riddle">What is it?</button>
+  <button class="tab s" role="tab" aria-selected="false" data-p="mix">Planet + senses</button>
+  <button class="tab s" role="tab" aria-selected="false" data-p="write">Describe it</button>
+</div></nav>
+
+<main><div class="inner">
+
+<section id="p-cards" role="tabpanel">
+  <h2>The environment</h2>
+  <p class="hint">Tap a card to see the word in English and Spanish, and to hear it. <span class="es">Toca la tarjeta para ver y escuchar la palabra.</span></p>
+  <div class="row" style="margin-bottom:14px"><button class="btn" id="showAll">Show all</button><button class="btn" id="hideAll">Hide all</button></div>
+  <div class="tiles" id="cards"></div>
+</section>
+
+<section id="p-quiz" role="tabpanel" hidden>
+  <h2>What can you see?</h2>
+  <p class="hint">Choose the right words. <span class="es">Elige la palabra correcta.</span></p>
+  <div class="score" id="qScore"></div>
+  <div class="stage"><div class="art" id="qArt"></div><div><div class="opts" id="qOpts"></div><div class="result" id="qFb" style="margin-top:12px" aria-live="polite"></div><button class="btn go" id="qNext" hidden>Next</button></div></div>
+</section>
+
+<section id="p-sort" role="tabpanel" hidden>
+  <h2>Problem or solution?</h2>
+  <p class="hint">Put each word in the right group. <span class="es">Clasifica cada palabra.</span></p>
+  <div class="stack" id="sort"></div>
+  <div class="bins">
+    <div class="bin p"><h3>Problems</h3><ul id="binP"></ul></div>
+    <div class="bin e"><h3>Clean energy</h3><ul id="binE"></ul></div>
+    <div class="bin w"><h3>Dealing with waste</h3><ul id="binW"></ul></div>
+  </div>
+</section>
+
+<section id="p-gaps" role="tabpanel" hidden>
+  <h2>Complete the sentences</h2>
+  <p class="hint">Choose the correct words. <span class="es">Elige las palabras correctas.</span></p>
+  <div class="stack" id="gaps"></div>
+  <div class="row" style="margin-top:14px"><button class="btn go" id="gCheck">Check</button><button class="btn" id="gReset">Try again</button><span class="result" id="gRes" aria-live="polite"></span></div>
+</section>
+
+<section id="p-senses" role="tabpanel" hidden>
+  <h2>The five senses</h2>
+  <p class="hint">We use these verbs + <b>like</b> + a noun to compare things. Tap a sense to hear an example. <span class="es">Usamos estos verbos + like + sustantivo para comparar.</span></p>
+  <div class="senses" id="senses"></div>
+  <div class="formula"><span class="blk">It / The cake / This</span>+<span class="blk v">tastes / smells / looks / sounds / feels</span>+<span class="blk l">like</span>+<span class="blk n">a noun</span></div>
+  <div class="rulebox">
+    <div class="rule a"><h3>verb + like + noun</h3><p>It <span class="k-v">smells</span> <span class="k-l">like</span> <span class="k-n">roses</span>.</p><p>The air <span class="k-v">tastes</span> <span class="k-l">like</span> <span class="k-n">smoke</span>.</p><p style="font-weight:500">= comparar con otra cosa</p></div>
+    <div class="rule b"><h3>verb + adjective (no like)</h3><p>It <span class="k-v">smells</span> good. ✓</p><p>It smells <s>like</s> good. ✗</p><p style="font-weight:500">= describir con un adjetivo</p></div>
+  </div>
+  <div class="q"><p>Remember the <b>-s</b>: It look<b>s</b> like… · She feel<b>s</b> like… · They look like… (no -s)</p><p>Questions: <b>What does it taste like?</b> — It tastes like chocolate.</p></div>
+</section>
+
+<section id="p-sprac" role="tabpanel" hidden>
+  <h2>Which verb?</h2>
+  <p class="hint">Think about the sense: eyes, ears, nose, mouth, or hands? <span class="es">Piensa qué sentido usas.</span></p>
+  <div class="stack" id="vq"></div>
+  <div class="row" style="margin:12px 0 28px"><button class="btn go" id="vCheck">Check</button><button class="btn" id="vReset">Try again</button><span class="result" id="vRes" aria-live="polite"></span></div>
+  <h3>like or no like?</h3>
+  <div class="stack" id="lq"></div>
+  <div class="row" style="margin-top:12px"><button class="btn go" id="lCheck">Check</button><button class="btn" id="lReset">Try again</button><span class="result" id="lRes" aria-live="polite"></span></div>
+</section>
+
+<section id="p-riddle" role="tabpanel" hidden>
+  <h2>What is it?</h2>
+  <p class="hint">Read the clues and guess. <span class="es">Lee las pistas y adivina.</span></p>
+  <div class="riddle">
+    <div class="score" id="rScore"></div>
+    <div id="clues" class="stack" style="gap:8px"></div>
+    <div class="opts" id="rOpts"></div>
+    <div class="result" id="rFb" aria-live="polite"></div>
+    <div class="row"><button class="btn go" id="rNext" hidden>Next riddle</button></div>
+  </div>
+</section>
+
+<section id="p-mix" role="tabpanel" hidden>
+  <h2>Planet + senses</h2>
+  <p class="hint">Use the senses to describe places in the environment. <span class="es">Describe lugares del medio ambiente con los sentidos.</span></p>
+  <div class="stack" id="mq"></div>
+  <div class="row" style="margin-top:12px"><button class="btn go" id="mCheck">Check</button><button class="btn" id="mReset">Try again</button><span class="result" id="mRes" aria-live="polite"></span></div>
+</section>
+
+<section id="p-write" role="tabpanel" hidden>
+  <h2>Describe it! Can your partner guess?</h2>
+  <p class="hint">Choose a secret thing. Write one sentence for each sense. Read them to a partner. <span class="es">Escribe pistas con los cinco sentidos y que tu compañero adivine.</span></p>
+  <div class="builder">
+    <div class="row"><label for="secret" style="font-weight:900">My secret thing:</label><select id="secret" style="font:800 1rem var(--body);padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></select></div>
+    <div id="lines" class="stack" style="gap:10px"></div>
+  </div>
+  <div class="out" id="wOut" aria-live="polite" style="margin-top:14px"></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="wSay">Listen to my clues</button></div>
+</section>
+
+<footer>Environment vocabulary and the five senses · Interactive practice.</footer>
+</div></main>
+
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function speak(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.88;s.speak(u);}catch(e){}}
+function pills(c,opts,onPick){opts.forEach(o=>{const b=el("button","pill",o.label);b.type="button";b.dataset.v=o.v;b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{c.querySelectorAll(".pill").forEach(x=>{x.setAttribute("aria-pressed","false");x.classList.remove("right","wrong");});b.setAttribute("aria-pressed","true");onPick&&onPick(b);};c.appendChild(b);});}
+function setRes(id,s,t){const r=$(id);r.className="result "+(s===t?"good":"bad");r.textContent=s===t?"Excellent! "+s+" / "+t:s+" / "+t+" · check the red ones and try again.";}
+function checkAll(box,resId){let s=0;const qs=box.querySelectorAll(".q");qs.forEach(q=>{const p=q.querySelector('.pill[aria-pressed="true"]');const ok=p&&p.dataset.v===q.dataset.ans;if(ok)s++;q.classList.remove("right","wrong");q.classList.add(ok?"right":"wrong");});setRes(resId,s,qs.length);}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===t)));document.querySelectorAll("[role=tabpanel]").forEach(p=>p.hidden=p.id!=="p-"+t.dataset.p);}));
+
+/* ENVIRONMENT ILLUSTRATIONS (original) */
+const ART={
+air:`<svg viewBox="0 0 240 160" role="img" aria-label="Factory chimneys and cars making grey smoke"><rect width="240" height="160" fill="#c9c6bd"/><rect y="120" width="240" height="40" fill="#8d8a80"/><rect x="30" y="60" width="18" height="62" fill="#5d5a55"/><rect x="58" y="44" width="18" height="78" fill="#5d5a55"/><rect x="20" y="92" width="80" height="30" fill="#77736b"/><g class="drift" fill="#6e6c6a" opacity=".85"><circle cx="40" cy="48" r="14"/><circle cx="56" cy="36" r="16"/><circle cx="76" cy="26" r="18"/><circle cx="100" cy="22" r="16"/><circle cx="124" cy="28" r="14"/></g><rect x="130" y="112" width="60" height="18" rx="6" fill="#c0392b"/><rect x="140" y="102" width="34" height="14" rx="5" fill="#c0392b"/><circle cx="144" cy="132" r="7" fill="#2b2b35"/><circle cx="178" cy="132" r="7" fill="#2b2b35"/><g fill="#8a8886" opacity=".8"><circle cx="122" cy="122" r="7"/><circle cx="110" cy="116" r="9"/></g></svg>`,
+toxic:`<svg viewBox="0 0 240 160" role="img" aria-label="Leaking barrels of toxic waste near a river"><rect width="240" height="160" fill="#d7e3c8"/><path d="M0 120 Q 120 100 240 124 L240 160 L0 160Z" fill="#5b8c9a"/><path d="M60 130 q40 -12 90 4" stroke="#9be33a" stroke-width="10" fill="none" opacity=".8"/><rect x="40" y="62" width="40" height="56" rx="6" fill="#f2c41b"/><rect x="40" y="76" width="40" height="5" fill="#b38b00"/><rect x="40" y="100" width="40" height="5" fill="#b38b00"/><circle cx="60" cy="90" r="9" fill="#2b2b35"/><path d="M60 82 l3 6 h-6z M53 94 l7 -2 l-2 6z M67 94 l-7 -2 l2 6z" fill="#f2c41b"/><rect x="96" y="76" width="40" height="52" rx="6" fill="#e4b30f" transform="rotate(70 116 102)"/><path d="M132 112 q10 6 20 14" stroke="#9be33a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="166" cy="128" r="6" fill="#9be33a"/></svg>`,
+disposal:`<svg viewBox="0 0 240 160" role="img" aria-label="A garbage truck taking bags of rubbish to a landfill"><rect width="240" height="160" fill="#d9ecf7"/><rect y="124" width="240" height="36" fill="#a58e6a"/><path d="M150 124 q30 -40 80 -30 l10 30z" fill="#8a7454"/><g fill="#2b2b35"><circle cx="176" cy="104" r="7"/><circle cx="196" cy="100" r="6"/><circle cx="212" cy="108" r="8"/></g><rect x="24" y="78" width="80" height="44" rx="6" fill="#1f6f5c"/><rect x="104" y="90" width="34" height="32" rx="5" fill="#2a8a72"/><rect x="112" y="96" width="18" height="12" rx="2" fill="#cfe6f7"/><circle cx="46" cy="126" r="10" fill="#2b2b35"/><circle cx="118" cy="126" r="10" fill="#2b2b35"/><path d="M40 90 h50 M40 102 h50" stroke="#ffffff" stroke-width="3" opacity=".6"/><g><ellipse cx="66" cy="70" rx="12" ry="10" fill="#2b2b35"/><ellipse cx="84" cy="72" rx="10" ry="8" fill="#3a3a48"/></g></svg>`,
+solar:`<svg viewBox="0 0 240 160" role="img" aria-label="Solar panels under a bright sun"><rect width="240" height="160" fill="#cfe6f7"/><g class="spin"><circle cx="196" cy="36" r="18" fill="#f4b31a"/><g stroke="#f4b31a" stroke-width="4" stroke-linecap="round"><path d="M196 8 v-6 M196 64 v6 M168 36 h-6 M224 36 h6 M176 16 l-4 -4 M216 56 l4 4 M216 16 l4 -4 M176 56 l-4 4"/></g></g><rect y="126" width="240" height="34" fill="#8dbb5a"/><g><path d="M20 120 l20 -40 h70 l-20 40z" fill="#23407a"/><path d="M37 100 h70 M30 110 h70 M50 80 l-20 40 M73 80 l-20 40" stroke="#6d8fd6" stroke-width="2"/><rect x="56" y="120" width="6" height="10" fill="#5d5a55"/></g><g><path d="M110 120 l20 -40 h70 l-20 40z" fill="#23407a"/><path d="M127 100 h70 M120 110 h70 M140 80 l-20 40 M163 80 l-20 40" stroke="#6d8fd6" stroke-width="2"/><rect x="146" y="120" width="6" height="10" fill="#5d5a55"/></g></svg>`,
+wind:`<svg viewBox="0 0 240 160" role="img" aria-label="Wind turbines on green hills"><rect width="240" height="160" fill="#cfe6f7"/><path d="M0 130 Q 60 100 120 124 T 240 118 L240 160 L0 160Z" fill="#8dbb5a"/>${[[60,40],[140,30],[205,54]].map(([x,y])=>`<rect x="${x-3}" y="${y}" width="6" height="${128-y}" fill="#ffffff" stroke="#c2c8cf"/><g class="spin"><circle cx="${x}" cy="${y}" r="5" fill="#ffffff" stroke="#9aa3ad"/><path d="M${x} ${y} L${x-3} ${y-34} L${x+3} ${y-34}Z M${x} ${y} L${x+31} ${y+15} L${x+28} ${y+20}Z M${x} ${y} L${x-28} ${y+20} L${x-31} ${y+15}Z" fill="#ffffff" stroke="#9aa3ad"/></g>`).join("")}</svg>`,
+recycle:`<svg viewBox="0 0 240 160" role="img" aria-label="A recycling plant with bins for paper, plastic and glass"><rect width="240" height="160" fill="#dcefe8"/><rect y="128" width="240" height="32" fill="#9aa3ad"/><rect x="40" y="40" width="160" height="88" fill="#1f6f5c"/><path d="M40 40 l20 -20 h120 l20 20z" fill="#2a8a72"/><g transform="translate(120 80)" fill="#ffffff"><path d="M-6 -26 l12 0 l10 18 l6 -4 l-4 16 l-16 -2 l6 -4 l-8 -14 l-8 14 l-8 -4z"/><path d="M-26 10 l6 -12 l8 4 l-6 12 h20 v8 h-24z"/><path d="M26 10 l-6 -12 l-8 4 l6 12 h-20 v8 h24z" opacity=".8"/></g>${[["#2f6db5",20],["#f4b31a",92],["#3d9a3a",164]].map(([c,x])=>`<rect x="${x}" y="110" width="54" height="40" rx="6" fill="${c}"/><rect x="${x-3}" y="104" width="60" height="9" rx="4" fill="${c}"/>`).join("")}</svg>`};
+const ENV=[
+ {k:"air",en:"air pollution",es:"contaminación del aire",g:"p"},
+ {k:"toxic",en:"toxic waste",es:"residuos tóxicos",g:"p"},
+ {k:"disposal",en:"waste disposal",es:"eliminación de residuos",g:"w"},
+ {k:"solar",en:"solar energy",es:"energía solar",g:"e"},
+ {k:"wind",en:"wind farms",es:"parques eólicos",g:"e"},
+ {k:"recycle",en:"recycling plant",es:"planta de reciclaje",g:"w"}];
+const GNAME={p:"problem",e:"clean energy",w:"dealing with waste"};
+
+/* CARDS */
+ENV.forEach(v=>{const b=el("button","tile");b.type="button";b.innerHTML=ART[v.k];const l=el("div","lbl","<span class='qm'>?</span>");b.appendChild(l);b._v=v;b._l=l;b.onclick=()=>{show(b,true);speak(v.en);};$("cards").appendChild(b);});
+function show(b,on){const v=b._v;b._l.innerHTML=on?"<span class='en'>"+v.en+"</span><span class='sp'>"+v.es+"</span><span class='tag "+v.g+"'>"+GNAME[v.g]+"</span>":"<span class='qm'>?</span>";}
+$("showAll").onclick=()=>$("cards").querySelectorAll(".tile").forEach(b=>show(b,true));
+$("hideAll").onclick=()=>$("cards").querySelectorAll(".tile").forEach(b=>show(b,false));
+
+/* QUIZ */
+let qo=[],qp=0,qr=0;
+function qStart(){qo=shuffle(ENV);qp=0;qr=0;qShow();}
+function qShow(){$("qScore").textContent="Score: "+qr+" / "+ENV.length;$("qNext").hidden=true;$("qFb").textContent="";
+  if(qp>=qo.length){$("qOpts").innerHTML="";$("qArt").innerHTML="";$("qFb").className="result good";$("qFb").textContent="Finished! "+qr+" / "+ENV.length;$("qNext").textContent="Play again";$("qNext").hidden=false;return;}
+  const v=qo[qp];$("qArt").innerHTML=ART[v.k];$("qOpts").innerHTML="";
+  shuffle([v,...shuffle(ENV.filter(x=>x!==v)).slice(0,3)]).forEach(o=>{const b=el("button","opt",o.en);b.type="button";b.onclick=()=>{const ok=o===v;if(ok)qr++;
+    $("qOpts").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===v.en)x.classList.add("right");});if(!ok)b.classList.add("wrong");
+    $("qFb").className="result "+(ok?"good":"bad");$("qFb").textContent=(ok?"Well done! ":"It's “"+v.en+"”. ")+"("+v.es+")";speak(v.en);qp++;$("qScore").textContent="Score: "+qr+" / "+ENV.length;$("qNext").textContent=qp>=qo.length?"See score":"Next";$("qNext").hidden=false;$("qNext").focus();};$("qOpts").appendChild(b);});}
+$("qNext").onclick=()=>{if(qp>=qo.length&&!$("qOpts").children.length)qStart();else qShow();};qStart();
+
+/* SORT */
+shuffle(ENV).forEach(v=>{const q=el("div","q","<p>"+v.en+" <span style='font-weight:500;color:var(--muted)'>· "+v.es+"</span></p>");const r=el("div","row");q.appendChild(r);
+  pills(r,[{label:"Problem",v:"p"},{label:"Clean energy",v:"e"},{label:"Dealing with waste",v:"w"}],b=>{if(b.dataset.v===v.g){q.remove();$({p:"binP",e:"binE",w:"binW"}[v.g]).appendChild(el("li","",v.en));}else b.classList.add("wrong");});$("sort").appendChild(q);});
+
+/* GAPS */
+const GAPS=[["Cars and factories cause a lot of","in big cities.","air pollution"],["Chemicals from factories can become","that hurts rivers and fish.","toxic waste"],["Panels on the roof turn sunlight into","solar energy",""],["There are big","near the sea because it is very windy there.","wind farms"],["We take our bottles and paper to the","recycling plant",""],["Good","keeps our streets and parks clean.","waste disposal"]];
+GAPS.forEach(g=>{if(!g[2]){g[2]=g[1];g[1]=".";}});
+function buildGaps(){$("gaps").innerHTML="";$("gRes").textContent="";GAPS.forEach((g,i)=>{const q=el("div","q","<p><span class='num'>"+(i+1)+"</span>"+g[0]+" <span class='gap'>?</span>"+(g[1]==="."?".":" "+g[1])+"</p>");q.dataset.ans=g[2];const r=el("div","row");q.appendChild(r);
+  pills(r,shuffle(ENV.map(e=>e.en)).map(t=>({label:t,v:t})),b=>q.querySelector(".gap").textContent=b.textContent);$("gaps").appendChild(q);});}
+$("gCheck").onclick=()=>checkAll($("gaps"),"gRes");$("gReset").onclick=buildGaps;buildGaps();
+
+/* SENSES */
+const IC={
+eye:'<svg viewBox="0 0 64 64"><path d="M4 32 Q32 6 60 32 Q32 58 4 32Z" fill="#ffffff" stroke="#d04f7a" stroke-width="4"/><circle cx="32" cy="32" r="10" fill="#2f6db5"/><circle cx="32" cy="32" r="4" fill="#1b2a26"/></svg>',
+ear:'<svg viewBox="0 0 64 64"><path d="M22 50 C 10 40, 12 10, 34 8 C 52 8, 56 28, 44 36 C 38 40, 40 48, 32 54 C 28 57, 24 54, 22 50Z" fill="#f0c09a" stroke="#d04f7a" stroke-width="3"/><path d="M28 30 C 28 20, 42 18, 42 28" stroke="#b07a4f" stroke-width="3" fill="none"/><path d="M52 18 q6 8 0 16 M58 12 q10 14 0 28" stroke="#d04f7a" stroke-width="3" fill="none"/></svg>',
+nose:'<svg viewBox="0 0 64 64"><path d="M30 8 C 26 26, 14 36, 18 46 C 22 54, 42 54, 46 46 C 48 40, 40 40, 36 30 C 34 22, 34 14, 30 8Z" fill="#f0c09a" stroke="#d04f7a" stroke-width="3"/><circle cx="26" cy="46" r="3" fill="#b07a4f"/><circle cx="38" cy="46" r="3" fill="#b07a4f"/><path d="M50 14 q4 -4 8 0 q-4 4 0 8" stroke="#3d9a3a" stroke-width="3" fill="none"/></svg>',
+mouth:'<svg viewBox="0 0 64 64"><path d="M8 30 Q32 14 56 30 Q32 56 8 30Z" fill="#e0567a"/><path d="M14 30 Q32 40 50 30" stroke="#ffffff" stroke-width="5" fill="none"/><path d="M26 42 q6 6 12 0" fill="#ff8fa8"/></svg>',
+hand:'<svg viewBox="0 0 64 64"><path d="M18 58 C 10 46, 10 36, 14 30 L 14 14 a4 4 0 0 1 8 0 V28 V8 a4 4 0 0 1 8 0 V28 V10 a4 4 0 0 1 8 0 V30 V16 a4 4 0 0 1 8 0 V40 C 46 50, 40 58, 32 58Z" fill="#f0c09a" stroke="#d04f7a" stroke-width="3"/></svg>'};
+const SENSES=[
+ {v:"looks like",ic:"eye",part:"eyes · ver",ex:"The cloud looks like a sheep."},
+ {v:"sounds like",ic:"ear",part:"ears · oír",ex:"The wind sounds like a whistle."},
+ {v:"smells like",ic:"nose",part:"nose · oler",ex:"The kitchen smells like pizza."},
+ {v:"tastes like",ic:"mouth",part:"mouth · probar",ex:"This drink tastes like lemon."},
+ {v:"feels like",ic:"hand",part:"hands · tocar",ex:"The sand feels like sugar."}];
+SENSES.forEach(s=>{const b=el("button","sn",IC[s.ic]+"<b>"+s.v+"</b><span>"+s.part+"</span><i>"+s.ex+"</i>");b.type="button";b.onclick=()=>speak(s.ex);$("senses").appendChild(b);});
+
+/* WHICH VERB */
+const VQ=[["Listen! That car","a monster.","sounds like"],["Mmm! This ice cream","strawberries.","tastes like"],["Touch this blanket. It","a cloud.","feels like"],["Look at that rock. It","a face!","looks like"],["The park","flowers after the rain.","smells like"],["Near the factory, the air","smoke.","smells like"],["The wind turbine","a big fan.","looks like"],["The old river water","metal. Don't drink it!","tastes like"]];
+function buildVQ(){$("vq").innerHTML="";$("vRes").textContent="";VQ.forEach((v,i)=>{const q=el("div","q","<p><span class='num'>"+(i+1)+"</span>"+v[0]+" <span class='gap'>?</span> "+v[1]+"</p>");q.dataset.ans=v[2];const r=el("div","row");q.appendChild(r);
+  pills(r,SENSES.map(s=>({label:s.v,v:s.v})),b=>q.querySelector(".gap").textContent=b.textContent);$("vq").appendChild(q);});}
+$("vCheck").onclick=()=>checkAll($("vq"),"vRes");$("vReset").onclick=buildVQ;buildVQ();
+const LQ=[["This cake tastes","delicious.","—"],["This cake tastes","chocolate.","like"],["Your new song sounds","great!","—"],["The sky looks","a painting.","like"],["The water feels","cold.","—"],["The air smells","burning plastic.","like"]];
+function buildLQ(){$("lq").innerHTML="";$("lRes").textContent="";LQ.forEach((v,i)=>{const q=el("div","q","<p><span class='num'>"+(i+1)+"</span>"+v[0]+" <span class='gap'>?</span> "+v[1]+"</p>");q.dataset.ans=v[2];const r=el("div","row");q.appendChild(r);
+  pills(r,[{label:"like",v:"like"},{label:"— (no like)",v:"—"}],b=>q.querySelector(".gap").textContent=b.dataset.v==="like"?"like":"✗");$("lq").appendChild(q);});}
+$("lCheck").onclick=()=>checkAll($("lq"),"lRes");$("lReset").onclick=buildLQ;buildLQ();
+
+/* RIDDLES */
+const RID=[
+ {a:"the sea",c:[["eye","It looks like a big blue blanket."],["ear","It sounds like a quiet “shhh”."],["mouth","It tastes like salt."]],o:["the sea","a lemon","a cat","the moon"]},
+ {a:"a lemon",c:[["eye","It looks like a small yellow ball."],["mouth","It tastes very sour."],["nose","It smells fresh."]],o:["a banana","a lemon","the sun","cheese"]},
+ {a:"a cat",c:[["hand","It feels like a soft pillow."],["ear","It sounds like a little motor: purrr!"],["eye","It looks like a small tiger."]],o:["a dog","a fish","a cat","a bird"]},
+ {a:"a wind farm",c:[["eye","It looks like giant white flowers."],["ear","It sounds like a big fan: whoosh!"],["hand","Near it, the air feels like a strong wind."]],o:["a wind farm","a recycling plant","a forest","an airport"]},
+ {a:"air pollution",c:[["eye","It looks like grey fog over the city."],["nose","It smells like smoke."],["mouth","It tastes like dust."]],o:["rain","air pollution","snow","solar energy"]},
+ {a:"popcorn",c:[["ear","It sounds like little explosions: pop, pop!"],["nose","It smells like butter."],["hand","It feels light, like small clouds."]],o:["popcorn","ice cream","rice","bread"]}];
+let ro=[],rp=0,rs=0;
+function rStart(){ro=shuffle(RID);rp=0;rs=0;rShow();}
+function rShow(){$("rScore").textContent="Riddle "+Math.min(rp+1,ro.length)+" of "+ro.length+" · Score: "+rs;$("rNext").hidden=true;$("rFb").textContent="";
+  if(rp>=ro.length){$("clues").innerHTML="";$("rOpts").innerHTML="";$("rFb").className="result good";$("rFb").textContent="Finished! "+rs+" / "+ro.length;$("rNext").textContent="Play again";$("rNext").hidden=false;return;}
+  const r=ro[rp];$("clues").innerHTML="";r.c.forEach(c=>$("clues").appendChild(el("div","clue",IC[c[0]]+"<span>"+c[1]+"</span>")));$("rOpts").innerHTML="";
+  shuffle(r.o).forEach(o=>{const b=el("button","opt",o);b.type="button";b.onclick=()=>{const ok=o===r.a;if(ok)rs++;$("rOpts").querySelectorAll(".opt").forEach(x=>{x.disabled=true;if(x.textContent===r.a)x.classList.add("right");});if(!ok)b.classList.add("wrong");
+    $("rFb").className="result "+(ok?"good":"bad");$("rFb").textContent=ok?"Yes! It's "+r.a+".":"It's "+r.a+".";rp++;$("rNext").textContent=rp>=ro.length?"See score":"Next riddle";$("rNext").hidden=false;};$("rOpts").appendChild(b);});}
+$("rNext").onclick=()=>{if(rp>=ro.length&&!$("rOpts").children.length)rStart();else rShow();};rStart();
+
+/* MIX */
+const MQ=[["Near the toxic waste, the river","chemicals. Yuck!",["smells like","sounds like","feels like"],"smells like"],["The solar panels","big black mirrors.",["taste like","look like","sound like"],"look like"],["Inside the recycling plant, the machines","thunder.",["sound like","taste like","smell like"],"sound like"],["With so much air pollution, the sky","a grey blanket.",["looks like","tastes like","feels like"],"looks like"],["In the wind farm, the wind on my face","a cold hand.",["feels like","smells like","looks like"],"feels like"]];
+function buildMQ(){$("mq").innerHTML="";$("mRes").textContent="";MQ.forEach((m,i)=>{const q=el("div","q","<p><span class='num'>"+(i+1)+"</span>"+m[0]+" <span class='gap'>?</span> "+m[1]+"</p>");q.dataset.ans=m[3];const r=el("div","row");q.appendChild(r);
+  pills(r,shuffle(m[2]).map(t=>({label:t,v:t})),b=>q.querySelector(".gap").textContent=b.textContent);$("mq").appendChild(q);});}
+$("mCheck").onclick=()=>checkAll($("mq"),"mRes");$("mReset").onclick=buildMQ;buildMQ();
+
+/* WRITE */
+const SECRETS=["the beach","a pizza","rain","a forest","a recycling plant","a wind farm","my school","a strawberry"];
+SECRETS.forEach(s=>$("secret").appendChild(new Option(s,s)));
+const DEF={"the beach":["a big yellow carpet","the wind","the sea","salt","warm sugar"]};
+SENSES.forEach((s,i)=>{const d=el("div","bline",IC[s.ic]);const lab=el("label","","");lab.style.display="grid";lab.style.gap="4px";lab.innerHTML="<span style='font-weight:900'>It "+s.v+"…</span>";
+  const inp=document.createElement("input");inp.id="w"+i;inp.maxLength=60;inp.placeholder="a …";inp.value=DEF["the beach"][i];inp.addEventListener("input",wDraw);lab.appendChild(inp);d.appendChild(lab);$("lines").appendChild(d);});
+function lines(){return SENSES.map((s,i)=>{const v=$("w"+i).value.trim();return v?"It "+s.v+" "+v+".":"";}).filter(Boolean);}
+function wDraw(){const L=lines();$("wOut").innerHTML="<p style='font-family:var(--display);font-size:1.2rem'>What is it?</p>"+L.map(l=>"<p>"+l.replace(/[<>&]/g,"")+"</p>").join("")+"<p style='font-weight:600;color:var(--muted)'>Answer: "+$("secret").value+" (don't say it!)</p>";}
+$("secret").onchange=()=>{SENSES.forEach((s,i)=>$("w"+i).value="");wDraw();};
+$("wSay").onclick=()=>speak(lines().join(" ")+" What is it?");wDraw();
+</script>
+</body>
+</html>
